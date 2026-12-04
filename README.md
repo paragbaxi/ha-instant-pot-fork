@@ -19,5 +19,14 @@ A fork of [Lenger34/ha-instant-pot](https://github.com/Lenger34/ha-instant-pot),
   never read Instant's answer, and Start, a preset start, Cancel and Force Release Pressure
   returned quietly when Instant refused them. They now show the error in Home Assistant.
 
+And one addition:
+
+- **Add cook time to a running cook.** The action `instant_connect.add_cook_time` (`minutes`,
+  1 to 120, and `device_id` if you have more than one pot) adds minutes to what the pot is
+  cooking now, read from its live feed. It sends Instant's `kitchenos:Command:Update` with the
+  new cook time alone, as [seanlaidlaw](https://github.com/seanlaidlaw/homeassistant-instantpot)'s and
+  [cchip201](https://github.com/cchip201/homeassistant-instantpot)'s forks do; the manual says settings
+  can change at any time while it cooks. With nothing cooking it says so and sends nothing.
+
 Tests: `pip install -r requirements_test.txt && pytest` (Python 3.14, Home Assistant's own
 test kit). The rules in `.semgrep/` catch the two bugs' patterns; CI runs both.
