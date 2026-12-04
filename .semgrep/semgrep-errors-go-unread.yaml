@@ -1,0 +1,24 @@
+# A Semgrep scan whose errors nobody reads (ad-3kdej). Semgrep exits 0 when a rule errors on a file
+# (an internal matching error, a timeout) or a file can't be parsed: the rule checks nothing there,
+# and neither its plain output nor --quiet says so. test.yml's scan was such a scan until ad-3kdej. A
+# scan is fine once it fails on errors itself (--strict) or writes a report that is read
+# (--json-output, --json, --sarif). The same rule in automation-dev flags only --quiet scans; here
+# the bug was a plain scan, so any scan without one of those is caught. Its test is
+# .semgrep/semgrep-errors-go-unread.sh (semgrep --test).
+rules:
+  - id: semgrep-errors-go-unread
+    message: >-
+      Semgrep exits 0 when a rule errors on a file or can't parse it, and its output doesn't say so,
+      so the check silently skips the file (ad-3kdej). Add --strict, which fails on that error, as
+      test.yml's scan does, or --json-output FILE and read FILE's errors.
+    metadata: {issue: "ad-3kdej"}
+    severity: ERROR
+    languages: [generic]
+    paths:
+      exclude: ["*.md"]
+    patterns:
+      # A semgrep command (scan, ci, or scan by default when a flag follows; not --test, --validate,
+      # --version or --help), its continued lines included up to a ; & or |, that neither fails on
+      # errors itself nor writes a report to read. Not .semgrep, the rules' directory.
+      - pattern-regex: >-
+          (?<![\w./-])semgrep(?:[ \t]+(?:scan|ci)\b|(?=[ \t]+-(?!-?(?:test|validate|version|help|h)\b)))(?!(?:\\\n|[^\n;&|])*?--(?:json|sarif|strict|test|validate|version|help))(?:\\\n|[^\n;&|])*

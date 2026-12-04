@@ -1,0 +1,17 @@
+# The canary for test.yml's Semgrep scan (ad-3kdej): a rule Semgrep 1.186.0 errors on in every file
+# holding a function, with an "Internal matching error". Semgrep exits 0 on that error, so the rule
+# checks nothing there, and its plain output says the scan completed. test.yml runs this rule
+# through the same scan as the real rules and fails unless the scan fails on this rule's error. If a
+# Semgrep upgrade stops it erroring, test.yml says so: find another shape that errors.
+rules:
+  - id: errs-on-every-function
+    languages: [python]
+    severity: ERROR
+    message: the canary; it should error, never match
+    patterns:
+      - pattern: |
+          def $F($...P):
+            ...
+      - metavariable-pattern:
+          metavariable: $...P
+          pattern: nowhere
