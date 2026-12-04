@@ -19,8 +19,12 @@ A fork of [Lenger34/ha-instant-pot](https://github.com/Lenger34/ha-instant-pot),
   never read Instant's answer, and Start, a preset start, Cancel and Force Release Pressure
   returned quietly when Instant refused them. They now show the error in Home Assistant.
 
-And one addition:
+And two additions:
 
+- **What the pot is running now, and when it ends.** Two sensors read the live feed: Active
+  Program (its name, phase and live settings) and Cook End Time (a timestamp, for
+  automations). The selects show what the next Start sends, not what the pot is doing. This is
+  csreades's commit `b8108f1`, kept with its author.
 - **Add cook time to a running cook.** The action `instant_connect.add_cook_time` (`minutes`,
   1 to 120, and `device_id` if you have more than one pot) adds minutes to what the pot is
   cooking now, read from its live feed. It sends Instant's `kitchenos:Command:Update` with the
