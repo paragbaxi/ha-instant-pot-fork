@@ -1,0 +1,65 @@
+rules:
+  - id: feed-reconnect-with-stale-sign-in
+    languages: [python]
+    severity: ERROR
+    message: >-
+      The feed address carries a sign-in token that ends in about an hour. Build it inside
+      the reconnect loop, after `await self._ensure_auth()`, or every reconnect after the
+      first hour fails and status stops moving.
+    patterns:
+      - pattern-inside: |
+          $URL = <... $C.id_token ...>
+          ...
+          while True:
+              ...
+      - pattern: $S.ws_connect($URL, ...)
+      - pattern-not-inside: |
+          while True:
+              ...
+              $URL = $E
+              ...
+  - id: cloud-call-with-unrenewed-sign-in
+    languages: [python]
+    severity: ERROR
+    message: >-
+      This reads the sign-in token in a function that never renews it. Call
+      `await <client>._ensure_auth()` first, or send it through FrescoClient, which does:
+      after an hour the token has ended and Instant ignores the call.
+    patterns:
+      - pattern: $C.id_token
+      - pattern-not-inside: $C.id_token = $V
+      - pattern-not-inside: |
+          async def _ensure_auth(...):
+              ...
+      - pattern-inside: |
+          async def $F(...):
+              ...
+      - pattern-not-inside: |
+          async def $F(...):
+              ...
+              await $A._ensure_auth()
+              ...
+  - id: cloud-reply-thrown-away
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Instant's answer is thrown away, so a refused command looks like it worked. Send it
+      through FrescoClient's send_command or send_preset_command, which raise
+      FrescoCommandError when Instant refuses.
+    patterns:
+      - pattern-either:
+          - pattern: await $S.post(...)
+          - pattern: await $S.get(...)
+      - pattern-not-inside: $R = await $S.$M(...)
+      - pattern-not-inside: return await $S.$M(...)
+  - id: failure-swallowed
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A failure caught and dropped without a word: log it or raise it, or a broken
+      connection looks the same as no news.
+    pattern: |
+      try:
+          ...
+      except $E:
+          pass

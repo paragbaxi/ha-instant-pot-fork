@@ -1,12 +1,17 @@
 {
   "domain": "instant_connect",
   "name": "Instant Pot (Instant Connect)",
-  "codeowners": ["@Lenger34"],
+  "codeowners": [
+    "@Lenger34",
+    "@paragbaxi"
+  ],
   "config_flow": true,
   "dependencies": [],
   "iot_class": "cloud_push",
-  "requirements": ["aiohttp"],
-  "version": "1.0.0",
-  "documentation": "https://github.com/Lenger34/ha-instant-pot",
-  "issue_tracker": "https://github.com/Lenger34/ha-instant-pot/issues"
+  "requirements": [
+    "aiohttp"
+  ],
+  "version": "1.1.0",
+  "documentation": "https://github.com/paragbaxi/ha-instant-pot",
+  "issue_tracker": "https://github.com/paragbaxi/ha-instant-pot/issues"
 }
